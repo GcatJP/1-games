@@ -37,7 +37,8 @@ const Battle = (() => {
       "3mon": ["Pink Monster"],
       "4mon": ["Mushroom Monster"],
     },
-    items: [],
+    items: [], // the new letters + pictures of this unit (must all be tapped in the study screen)
+    review: [], // optional: items from earlier units. Used in the questions and shown in a review row
     rounds: ["listen", "yesno", "memory"],
     heading: "おとと ことばを おぼえよう！",
     topicJp: "おと と ことば",
@@ -108,6 +109,7 @@ const Battle = (() => {
 
   const rounds = () => cfg.rounds.map((r) => (typeof r === "string" ? { type: r } : r));
   function roundInfo(rd) {
+        if (rd.info) return rd.info;
     const info = { ...(ROUND_BASE[rd.type] || ROUND_BASE.listen) };
     if (rd.lines) info.lines = rd.lines;
     if (rd.say) info.say = rd.say;
@@ -115,7 +117,8 @@ const Battle = (() => {
   }
 
   /* an "entry" is one thing on screen: a letter (kind "letter") or a picture (kind "pic") */
-  const allEntries = () => cfg.items.flatMap((it) => [{ kind: "letter", item: it }, { kind: "pic", item: it }]);
+  const poolItems = () => cfg.items.concat(cfg.review || []);
+  const allEntries = () => poolItems().flatMap((it) => [{ kind: "letter", item: it }, { kind: "pic", item: it }]);
   const sameEntry = (a, b) => a.kind === b.kind && a.item === b.item;
 
   /* picture: tries each file name in turn, then falls back to a shell */
@@ -692,6 +695,19 @@ const Battle = (() => {
       )
       .join("");
 
+    const reviewHtml = (cfg.review || []).length
+      ? `<div class="study-label">🔁 ふくしゅう</div>
+         <div class="vocab-grid">${cfg.review
+           .map(
+             (it, i) => `
+          <div class="vocab-card review" data-rev="${i}">
+            <div class="icon-box">${pic(it)}</div>
+            <div class="label"><div class="en-word">${esc(it.letter)} · ${esc(it.word)}</div></div>
+          </div>`,
+           )
+           .join("")}</div>`
+      : "";
+
     app.innerHTML = `
       <h2 class="section-title">${cfg.heading}</h2>
 
@@ -712,6 +728,7 @@ const Battle = (() => {
       <div class="vocab-grid">${sounds}</div>
       <div class="study-label">🖼️ ことば</div>
       <div class="vocab-grid">${words}</div>
+      ${reviewHtml}
 
       <div class="btn-row">
         <button class="btn btn-primary btn-big" id="battleBtn">⚔️ Battle!</button>
@@ -746,6 +763,15 @@ const Battle = (() => {
           playGemSound();
           updateGems();
         }
+      });
+    });
+
+    /* review cards: tap to hear the word, then the sound (not needed to start the battle) */
+    app.querySelectorAll("[data-rev]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const it = cfg.review[Number(el.dataset.rev)];
+        playEntry({ kind: "pic", item: it });
+        setTimeout(() => playEntry({ kind: "letter", item: it }), 1100);
       });
     });
 
@@ -802,7 +828,7 @@ const Battle = (() => {
       <div class="explain">
         <span class="round-tag big">ROUND ${state.round + 1} / ${rs.length}</span>
         <h2 class="section-title">${info.title}</h2>
-        ${demoHtml(rd.type)}
+                ${rd.demo || demoHtml(rd.type)}
         <div class="explain-text">${info.lines.map((l) => `<p>${l}</p>`).join("")}</div>
         <button class="speak-btn big" id="explainSay" aria-label="Listen">🔊</button>
         <div class="btn-row">
@@ -824,6 +850,8 @@ const Battle = (() => {
   function startRound(r) {
     state.screen = "battle";
     state.round = r;
+        cfg.baseHits ??= cfg.hitsPerRound;
+    cfg.hitsPerRound = rounds()[r].hits || cfg.baseHits;
     state.hits = 0;
     state.hearts = cfg.hearts;
     state.lastId = null;
@@ -902,9 +930,12 @@ const Battle = (() => {
 
   /* ---- questions ---- */
   function makeQuestion(rd) {
+        if (rd.make) return rd.make();
     const all = allEntries();
     const cand = all.filter((e) => e.item.word !== state.lastId);
-    const target = pick(cand.length ? cand : all);
+    const fresh = cand.filter((e) => cfg.items.includes(e.item));
+    const old = cand.filter((e) => !cfg.items.includes(e.item));
+    const target = pick(old.length && Math.random() < 0.35 ? old : fresh.length ? fresh : cand.length ? cand : all);
     state.lastId = target.item.word;
 
     if (rd.type === "listen") {
@@ -927,7 +958,7 @@ const Battle = (() => {
       return { type: "yesno", shown: target, isYes, asked: isYes || !sameKind.length ? target : pick(sameKind) };
     }
     /* memory: the other cards never share an item with the target, and kinds are always mixed */
-    const others = shuffle(cfg.items.filter((i) => i !== target.item))
+    const others = shuffle(poolItems().filter((i) => i !== target.item))
       .slice(0, Math.max(1, cfg.memoryCount - 1))
       .map((i) => ({ kind: Math.random() < 0.5 ? "letter" : "pic", item: i }));
     if (others.every((o) => o.kind === target.kind)) {
@@ -984,6 +1015,7 @@ const Battle = (() => {
 
   function nextQuestion() {
     const rd = rounds()[state.round];
+        if (rd.run) return rd.run({ panel: $("qPanel"), hits: state.hits, hit, miss, play: playEntry });
     const q = makeQuestion(rd);
     q.done = false;
     q.ready = false;
@@ -1264,6 +1296,47 @@ const Battle = (() => {
     };
   }
 
+  /* ---------------- word list for the whole book ----------------
+     Battle.words("a d j m") gives the items for those letters, so a unit page only lists letters.
+     img = picture file names tried in order (../images/<name>.png); sound = <letter>.m4a in the audio folder;
+     tts = what the built-in voice says if the .m4a can't be played. */
+  const LEX = {};
+  [
+    ["a", "apple", ["a"], "ah"],
+    ["b", "banana", ["b", "banana"], "buh"],
+    ["c", "cookie", ["c"], "kuh"],
+    ["d", "dog", ["d", "dog"], "duh"],
+    ["e", "elephant", ["e"], "eh"],
+    ["f", "fish", ["f"], "fuh"],
+    ["g", "gorilla", ["g"], "guh"],
+    ["h", "hat", ["h", "hat"], "huh"],
+    ["i", "iguana", ["i"], "ih"],
+    ["j", "jam", ["j", "jam"], "juh"],
+    ["k", "kiwi", ["k"], "kuh"],
+    ["l", "lemon", ["l", "lemon"], "luh"],
+    ["m", "melon", ["m"], "mm"],
+    ["n", "nose", ["n"], "nn"],
+    ["o", "octopus", ["o"], "ah"],
+    ["p", "panda", ["p"], "puh"],
+    ["q", "question", ["q"], "kwuh"],
+    ["r", "rabbit", ["r"], "ruh"],
+    ["s", "sun", ["s", "sun"], "sss"],
+    ["t", "ten", ["t", "10"], "tuh"],
+    ["u", "umbrella", ["u"], "uh"],
+    ["v", "violin", ["v"], "vuh"],
+    ["w", "window", ["w"], "wuh"],
+    ["x", "fox", ["x", "fox"], "ks"],
+    ["y", "yo-yo", ["y"], "yuh"],
+    ["z", "zebra", ["z"], "zuh"],
+  ].forEach(([letter, word, img, tts]) => {
+    LEX[letter] = { letter, word, img, sound: letter + ".m4a", tts };
+  });
+  const words = (letters) =>
+    String(letters)
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map((l) => LEX[l]);
+
   /* ---------------- public: start the game ---------------- */
   function start(userCfg) {
     cfg = { ...DEFAULTS, ...userCfg };
@@ -1272,12 +1345,12 @@ const Battle = (() => {
     Music.addMuteButton();
     resetAll();
     /* load the phonics clips now so they play instantly later */
-    cfg.items.forEach((it) => {
+    poolItems().forEach((it) => {
       if (it.sound) loadBuf(it.sound);
       if (it.wordSound) loadBuf(it.wordSound);
     });
     render();
   }
 
-  return { start, imgFail };
+  return { start, imgFail, words };
 })();

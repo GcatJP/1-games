@@ -515,6 +515,16 @@ p.jp {
   font-size: 1.1rem;
 }
 
+.vocab-card.review {
+  border-style: dashed;
+}
+.vocab-card.review .icon-box {
+  height: 64px;
+}
+.vocab-card.review .en-word {
+  font-size: clamp(0.7rem, 3vw, 0.85rem);
+}
+
 /* ---------- battle screen ---------- */
 .hud {
   display: flex;

@@ -289,6 +289,27 @@
         min-width: 0;
         object-fit: contain;
       }
+      /* PHONE PORTRAIT: bigger writing, pictures unchanged */
+      @media screen and (orientation: portrait) and (max-width: 500px) {
+        .btn {
+          font-size: clamp(1.4rem, 8vw, 2.4rem) !important;
+          -webkit-text-stroke: 1px darkorange;
+        }
+      }
+
+      /* PHONE LANDSCAPE: smaller writing, so the monster keeps its size */
+      @media screen and (orientation: landscape) and (max-height: 450px) {
+        .btn {
+          font-size: clamp(0.85rem, 2.9vw, 1.8rem) !important;
+          padding: 0 0.3em;
+          gap: 0.2em;
+        }
+
+        .btn-icon {
+          flex: 0 0 38%;
+          width: 38%;
+        }
+      }
     </style>
   </head>
 

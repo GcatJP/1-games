@@ -1355,3 +1355,7 @@ p.jp {
     animation: none;
   }
 }
+/* keep the fish swimming */
+.sea .fish {
+  animation-iteration-count: infinite !important;
+}

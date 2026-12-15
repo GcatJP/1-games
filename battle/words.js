@@ -6,7 +6,7 @@ const WordUnit = (unit) => {
     28: "cup sun run", 29: "bug bus cut", 32: "hand desk swim", 33: "pink frog drum",
   };
   /* picture file names to try first (from the phonics units) */
-  const ALT = { hat: "h", jam: "j", dog: "d", fox: "x", sun: "s" };
+  const ALT = { hat: "h", jam: "j", dog: "d", fox: "x", sun: "s", desk: "desk32" };
   const make = (word) => ({ letter: word, word, img: ALT[word] ? [ALT[word], word] : [word] });
 
   const items = UNITS[unit].split(" ").map(make);

@@ -19,6 +19,11 @@
                hear a sound, tap the matching card
    ============================================================ */
 const Battle = (() => {
+        if (cfg.textOnly) {
+      const picGrid = app.querySelector('[data-kind="pic"]')?.parentElement;
+      picGrid?.previousElementSibling.remove();
+      picGrid?.remove();
+    }
   /* ---------------- defaults (override any of these in a unit page) ---------------- */
   const DEFAULTS = {
     imgPath: "../images/",
@@ -735,9 +740,20 @@ const Battle = (() => {
       </div>
     `;
 
-    const battleBtn = $("battleBtn");
-    const gemEls = [...app.querySelectorAll("[data-gem]")];
+        const battleBtn = $("battleBtn");
+    const soundGrid = app.querySelector(".sound")?.parentElement;
+    if (cfg.picturesOnly && soundGrid) {
+      soundGrid.previousElementSibling.remove();
+      soundGrid.remove();
+    }
+    if (cfg.textOnly) {
+      const picGrid = app.querySelector('[data-kind="pic"]')?.parentElement;
+      picGrid?.previousElementSibling.remove();
+      picGrid?.remove();
+    }
+       const gemEls = [...app.querySelectorAll("[data-gem]")];
     const total = gemEls.length;
+    
 
     function updateGems() {
       const n = studied.size;

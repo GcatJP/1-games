@@ -280,6 +280,15 @@
           bottom: 30px;
         }
       }
+      /* let the picture shrink to fit inside the button */
+      .btn-icon {
+        width: 45%;
+        height: 78%;
+        aspect-ratio: auto;
+        flex-shrink: 1;
+        min-width: 0;
+        object-fit: contain;
+      }
     </style>
   </head>
 

@@ -19,11 +19,6 @@
                hear a sound, tap the matching card
    ============================================================ */
 const Battle = (() => {
-        if (cfg.textOnly) {
-      const picGrid = app.querySelector('[data-kind="pic"]')?.parentElement;
-      picGrid?.previousElementSibling.remove();
-      picGrid?.remove();
-    }
   /* ---------------- defaults (override any of these in a unit page) ---------------- */
   const DEFAULTS = {
     imgPath: "../images/",

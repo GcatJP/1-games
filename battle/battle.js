@@ -1337,7 +1337,7 @@ const Battle = (() => {
     ["v", "violin", ["v"], "vuh"],
     ["w", "window", ["w"], "wuh"],
     ["x", "fox", ["x", "fox"], "ks"],
-    ["y", "yo-yo", ["y"], "yuh"],
+    ["y", "yellow", ["y"], "yuh"],
     ["z", "zebra", ["z"], "zuh"],
   ].forEach(([letter, word, img, tts]) => {
     LEX[letter] = { letter, word, img, sound: letter + ".m4a", tts };

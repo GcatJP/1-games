@@ -5,7 +5,7 @@ const ReviewUnit = (unit) => {
     8: ["a c h t d j m b f g n", "cat hat dad jam bag fan"],
     14: ["e r v p l s w y", "vet pen red web leg yes"],
     20: ["i s x t k d z", "sit six pin pig kid zip"],
-    25: ["o f m h", "dog fox hot"],
+    25: ["o f m h", "dog fox hot box mom hop"],
     30: ["u s q r", "cup sun run bug bus cut"],
     34: ["", "hand desk swim pink frog drum"],
   };

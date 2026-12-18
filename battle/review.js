@@ -7,7 +7,7 @@ const ReviewUnit = (unit) => {
     20: ["i s x t k d z", "sit six pin pig kid zip"],
     25: ["o f m h", "dog fox hot box mom hop"],
     30: ["u s q r", "cup sun run bug bus cut"],
-    32: ["", "hand desk swim pink frog drum"],
+    32: ["", "cat pen six fox sun bug hand desk swim pink frog drum"],
   };
   const ALT = { hat: "h", jam: "j", dog: "d", fox: "x", sun: "s", desk: "desk32" };
   const words = UNITS[unit][1].split(" ").map((word) =>

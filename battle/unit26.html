@@ -6,32 +6,76 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Unit 26 - Classroom English</title>
+    <title>Unit 26 Quiz</title>
     <link rel="stylesheet" href="battle.css" />
     <style>
-      .vocab-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .ask {
+        text-align: center;
+        font: 700 clamp(1.3rem, 6vw, 1.8rem) var(--font-chalk);
+        color: var(--trench);
+        margin-bottom: 8px;
+      }
+      .reply {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        font: 700 1.5rem var(--font-chalk);
+        color: var(--lagoon);
+      }
+      .reply input {
+        width: 9em;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 3px solid var(--trench);
+        border-radius: 12px;
+        font: 700 1.4rem var(--font-chalk);
+        color: var(--trench);
+        text-align: center;
+      }
+      .opt-btn.say {
+        font-size: 1.2rem;
+        padding: 14px 6px;
       }
     </style>
   </head>
   <body>
     <a class="back-btn" href="index.html">◀ Back</a>
-    <h1 class="page-title">Unit 26</h1>
+    <h1 class="page-title">Unit 26 Quiz</h1>
     <div id="app"></div>
 
     <script src="battle.js"></script>
     <script>
       (() => {
-        const PHRASES = [
-          ["Stand up.", "stand"],
-          ["Sit down.", "sit"],
-          ["Book, please.", "bookp"],
-          ["Pencil, please.", "pencilp"],
-          ["Here you are. Thank you.", "here"],
-          ["Be quiet.", "quiet"],
-          ["Let’s start.", "start"],
-          ["It’s goodbye time.", "goodbye"],
-        ].map(([word, img]) => ({ letter: word, word, img: [img] }));
+        const WEATHER = [
+          ["sunny"],
+          ["cloudy"],
+          ["rainy"],
+          ["hot", "hot31"],
+          ["cold", "cold31"],
+        ].map(([word, img]) => ({ letter: word, word, img: [img || word] }));
+        const COLORS = [
+          "red",
+          "yellow",
+          "pink",
+          "green",
+          "black",
+          "orange",
+          "purple",
+          "blue",
+          "brown",
+          "white",
+          "gray",
+          "grey",
+          "gold",
+          "silver",
+          "light blue",
+        ];
+        const AGES = (
+          "four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
+          "sixteen seventeen eighteen"
+        ).split(" ");
 
         const shuffle = (a) =>
           a
@@ -39,70 +83,180 @@
             .sort((x, y) => x[0] - y[0])
             .map((p) => p[1]);
         const pic = (item) => ({ kind: "pic", item });
-        const phrase = (item) => item;
-        const other = (item) => shuffle(PHRASES.filter((i) => i !== item))[0];
 
+        /* tidies what was typed: full-width letters, capitals, "I'm ..." and the full stop */
+        const clean = (text) =>
+          text
+            .normalize("NFKC")
+            .replace(/’/g, "'")
+            .trim()
+            .replace(/^(i'?m|i am|i like|it'?s|it is)\s+/i, "")
+            .replace(/[.!。]+$/, "")
+            .trim();
+        const oneOf = (list) => (v) => list.includes(v.toLowerCase());
+
+        const QUESTIONS = [
+          { ask: "What's your name?", start: "I'm", ok: (v) => v.length > 0 },
+          {
+            ask: "How old are you?",
+            start: "I'm",
+            keys: "numeric",
+            ok: (v) =>
+              (/^\d+$/.test(v) && +v >= 4 && +v <= 18) || oneOf(AGES)(v),
+          },
+          {
+            ask: "How are you?",
+            start: "I'm",
+            ok: oneOf(["happy", "hot", "cold"]),
+          },
+          {
+            ask: "What color do you like?",
+            start: "I like",
+            ok: oneOf(COLORS),
+          },
+          {
+            ask: "Do you like apples?",
+            choices: ["Yes, I do.", "No, I don't."],
+          },
+        ];
+        const WEATHER_Q = [
+          {
+            ask: "How's the weather?",
+            start: "It's",
+            ok: oneOf(WEATHER.map((w) => w.word)),
+          },
+        ];
+
+        /* a round of typed (or two-button) questions, asked in order */
+        const talk =
+          (list) =>
+          ({ panel, hits, hit, miss, play }) => {
+            const q = list[hits];
+            const say = (text) => play(pic({ word: text }));
+            panel.innerHTML = `
+      ${q.choices ? '<div class="quiz-icon"><img src="../images/a.png" alt=""></div>' : ""}
+      <p class="ask">${q.ask}</p>
+      <button class="speak-btn big" aria-label="Listen">🔊</button>
+      ${
+        q.choices
+          ? `<div class="k-yn">
+            <button class="opt-btn say">${q.choices[0]}</button>
+            <button class="opt-btn say">${q.choices[1]}</button>
+          </div>`
+          : `<div class="reply"><span>${q.start}</span>
+            <input type="text" inputmode="${q.keys || "text"}" autocomplete="off" autocorrect="off"
+              autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
+          </div>
+          <button class="btn btn-primary" id="okBtn">OK!</button>`
+      }
+      <div class="feedback" id="feedback"></div>`;
+            panel.querySelector(".speak-btn").onclick = () => say(q.ask);
+            setTimeout(() => say(q.ask), 300);
+
+            let done = false;
+            const correct = (sentence) => {
+              done = true;
+              panel
+                .querySelectorAll("button:not(.speak-btn), input")
+                .forEach((el) => (el.disabled = true));
+              say(sentence);
+              setTimeout(hit, 1500);
+            };
+
+            if (q.choices) {
+              panel.querySelectorAll(".say").forEach(
+                (b) =>
+                  (b.onclick = () => {
+                    if (done) return;
+                    b.classList.add("correct");
+                    correct(b.textContent);
+                  }),
+              );
+              return;
+            }
+
+            const input = panel.querySelector("input");
+            const check = () => {
+              const value = clean(input.value);
+              if (done || !value) return;
+              if (q.ok(value)) {
+                input.blur();
+                return correct(`${q.start} ${value}.`);
+              }
+              done = miss();
+              const fb = panel.querySelector("#feedback");
+              if (!done && fb) {
+                fb.textContent = "もういちど！";
+                fb.className = "feedback bad";
+                input.select();
+              }
+            };
+            panel.querySelector("#okBtn").onclick = check;
+            input.onkeydown = (e) => {
+              if (e.key === "Enter" && !e.isComposing) check();
+            };
+          };
+
+        /* round 2: weather vocab, 4 pictures */
         let bag = [];
         let last = null;
-        const next = () => {
-          if (!bag.length) bag = shuffle(PHRASES);
+        const vocabQ = () => {
+          if (!bag.length) bag = shuffle(WEATHER);
           if (bag[0] === last) bag.push(bag.shift());
-          return (last = bag.shift());
+          last = bag.shift();
+          const target = pic(last);
+          const others = shuffle(WEATHER.filter((w) => w !== last))
+            .slice(0, 3)
+            .map(pic);
+          return { type: "listen", target, opts: shuffle([target, ...others]) };
         };
 
-        /* round 1: hear the phrase, 2 pictures */
-        const listenQ = () => {
-          const item = next();
-          const target = pic(phrase(item));
-          return {
-            type: "listen",
-            target,
-            opts: shuffle([target, pic(other(item))]),
-          };
-        };
-
-        /* round 2: yes / no */
-        let answers = [];
-        const yesnoQ = () => {
-          const item = next();
-          let isYes = Math.random() < 0.5;
-          if (answers[0] === isYes && answers[1] === isYes) isYes = !isYes;
-          answers = [isYes, answers[0]];
-          return {
-            type: "yesno",
-            shown: pic(item),
-            isYes,
-            asked: pic(phrase(isYes ? item : other(item))),
-          };
-        };
-
-        const tile = (w) =>
-          `<div class="demo-tile"><img src="../images/${w}.png" alt=""></div>`;
+        const chat = (title, lines, say) => ({
+          icon: "💬",
+          short: "こたえる",
+          title,
+          lines,
+          say,
+        });
+        const demo = `<div class="demo"><div class="demo-ear">🔊</div><div class="demo-arrow">➜</div>
+    <div class="demo-ear">⌨️</div></div>`;
 
         Battle.start({
-          items: PHRASES,
+          items: WEATHER,
           picturesOnly: true,
-          heading: "きょうしつの えいごを おぼえよう！",
-          topicJp: "きょうしつの えいご",
+          heading: "てんきを おぼえよう！",
+          topicJp: "てんき",
           rounds: [
             {
-              type: "listen",
-              make: listenQ,
-              lines: ["おとを きいてね。", "おなじ えを タップ！"],
-              say: "おとを きいてね。 おなじ えを タップ！",
-              demo: `<div class="demo"><div class="demo-ear">🔊</div><div class="demo-arrow">➜</div>
-          ${tile("stand")}${tile("sit")}</div>`,
+              type: "talk",
+              hits: QUESTIONS.length,
+              run: talk(QUESTIONS),
+              demo,
+              info: chat(
+                "💬 Questions",
+                ["しつもんを きいてね。", "えいごで こたえよう！"],
+                "しつもんを きいてね。 えいごで こたえよう！",
+              ),
             },
             {
-              type: "yesno",
-              make: yesnoQ,
-              lines: [
-                "きこえた ことばは えと おなじ？",
-                "おなじ なら Yes！ ちがう なら No！",
-              ],
-              say: "きこえた ことばは えと おなじ？ おなじ なら イエス。 ちがう なら ノー。",
-              demo: `<div class="demo">${tile("stand")}<div class="demo-ear">🔊</div>
-          <div class="demo-yn"><div class="demo-btn yes">Yes! ○</div><div class="demo-btn no">No! ✕</div></div></div>`,
+              type: "listen",
+              make: vocabQ,
+              lines: ["おとを きいてね。", "おなじ てんきを タップ！"],
+              say: "おとを きいてね。 おなじ てんきを タップ！",
+              demo: `<div class="demo"><div class="demo-ear">🔊</div><div class="demo-arrow">➜</div>
+          <div class="demo-tile"><img src="../images/sunny.png" alt=""></div>
+          <div class="demo-tile"><img src="../images/rainy.png" alt=""></div></div>`,
+            },
+            {
+              type: "talk",
+              hits: 1,
+              run: talk(WEATHER_Q),
+              demo,
+              info: chat(
+                "☀️ How's the weather?",
+                ["きょうの てんきは？", "えいごで こたえよう！"],
+                "きょうの てんきは？ えいごで こたえよう！",
+              ),
             },
           ],
         });

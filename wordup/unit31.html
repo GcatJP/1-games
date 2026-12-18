@@ -223,7 +223,7 @@
         font-size: clamp(11px, 2.6vw, 15px);
       }
 
-      /* choice grid: 3 image buttons */
+      /* choice grid: 3 text buttons */
       .choice-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -248,14 +248,12 @@
         padding: 6%;
         cursor: pointer;
         transition: transform 0.1s ease;
-      }
-      .choice-btn img {
-        width: 100%;
-        height: 100%;
-        min-width: 0;
-        min-height: 0;
-        object-fit: contain;
-        pointer-events: none;
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
+        font-weight: bold;
+        font-size: clamp(2rem, 14vmin, 4.5rem);
+        color: var(--ocean-deep);
+        line-height: 1;
       }
       .choice-btn:active {
         transform: scale(0.96);
@@ -469,13 +467,13 @@
       </div>
 
       <div class="stage">
-        <div class="progress" id="progress">Question 1 of 8</div>
+        <div class="progress" id="progress">Question 1 of 12</div>
 
         <div class="voice-wrap">
           <button
             class="voice-btn"
             id="voiceBtn"
-            aria-label="Hear the sentence"
+            aria-label="Hear the sound"
             type="button"
           >
             🔊
@@ -495,9 +493,7 @@
         <button class="intro-voice-btn" id="introVoiceBtn" type="button">
           🔊
         </button>
-        <p>
-          Tap the speaker to hear the sentence, then tap the matching picture!
-        </p>
+        <p>Tap the speaker to hear the sound, then tap the matching letter!</p>
         <button class="ok-btn" id="introOkBtn">OK</button>
       </div>
     </div>
@@ -512,22 +508,25 @@
     </div>
 
     <script>
-      /* ---- QUESTIONS — replace image paths with your real files ----
+      /* ---- QUESTIONS — replace audio paths with your real sound files ----
          NOTE: QUESTIONS[0] is used for the "how to play" example demo.
          Every round, this full list is duplicated (so each item shows
          twice) then shuffled. */
       const QUESTIONS = [
-        { img: "../images/sunny.png", answer: "It's sunny" },
-        { img: "../images/cloudy.png", answer: "It's cloudy" },
-        { img: "../images/rainy.png", answer: "It's rainy" },
-        { img: "../images/hot31.png", answer: "It's hot" },
-        { img: "../images/cold31.png", answer: "It's cold" },
-        { img: "../images/a.png", answer: "Do you like apples?" },
-        { img: "../images/color.png", answer: "What color do you like?" },
-        { img: "../images/happy.png", answer: "Are you happy?" },
+        { audio: "../audio/d.m4a", text: "d" },
+        { audio: "../audio/b.m4a", text: "b" },
+        { audio: "../audio/p.m4a", text: "p" },
+        { audio: "../audio/q.m4a", text: "q" },
+        { audio: "../audio/m.m4a", text: "m" },
+        { audio: "../audio/n.m4a", text: "n" },
+        { audio: "../audio/hand.m4a", text: "hand" },
+        { audio: "../audio/desk.m4a", text: "desk" },
+        { audio: "../audio/swim.m4a", text: "swim" },
+        { audio: "../audio/pink.m4a", text: "pink" },
+        { audio: "../audio/frog.m4a", text: "frog" },
+        { audio: "../audio/drum.m4a", text: "drum" },
       ];
-
-      /* ---- audio ---- */
+      /* ---- sound effects (Web Audio API) ---- */
       let audioCtx = null;
       function getCtx() {
         if (!audioCtx)
@@ -569,43 +568,37 @@
         );
       }
 
-      /* ---- text-to-speech ---- */
-      let pickedVoice = null;
-      function choosePreferredVoice() {
-        const voices = window.speechSynthesis
-          ? window.speechSynthesis.getVoices()
-          : [];
-        if (!voices.length) return null;
-        return (
-          voices.find((v) => /en-US/i.test(v.lang) && /female/i.test(v.name)) ||
-          voices.find((v) => /en-US/i.test(v.lang)) ||
-          voices.find((v) => /^en/i.test(v.lang)) ||
-          voices[0]
-        );
-      }
-      if ("speechSynthesis" in window) {
-        pickedVoice = choosePreferredVoice();
-        window.speechSynthesis.onvoiceschanged = () => {
-          pickedVoice = choosePreferredVoice();
-        };
-      }
+      /* ---- question audio playback (your own sound files) ---- */
+      let currentAudio = null;
+      function playAudio(src, btnEl, repeats = 3) {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        }
 
-      function speak(text, btnEl) {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "en-US";
-        utter.rate = 0.9;
-        utter.pitch = 1.05;
-        if (pickedVoice) utter.voice = pickedVoice;
-
+        let playCount = 0;
         if (btnEl) btnEl.classList.add("speaking");
-        utter.onend = () => btnEl && btnEl.classList.remove("speaking");
-        utter.onerror = () => btnEl && btnEl.classList.remove("speaking");
 
-        window.speechSynthesis.speak(utter);
+        function playOnce() {
+          playCount++;
+          currentAudio = new Audio(src);
+          currentAudio.addEventListener("ended", () => {
+            if (playCount < repeats) {
+              playOnce();
+            } else if (btnEl) {
+              btnEl.classList.remove("speaking");
+            }
+          });
+          currentAudio.addEventListener("error", () => {
+            if (btnEl) btnEl.classList.remove("speaking");
+          });
+          currentAudio.play().catch(() => {
+            if (btnEl) btnEl.classList.remove("speaking");
+          });
+        }
+
+        playOnce();
       }
-
       function shuffle(arr) {
         const a = arr.slice();
         for (let i = a.length - 1; i > 0; i--) {
@@ -618,7 +611,7 @@
       /* ---- intro demo ---- */
       const introVoiceBtn = document.getElementById("introVoiceBtn");
       introVoiceBtn.addEventListener("click", () =>
-        speak(QUESTIONS[0].answer, introVoiceBtn),
+        playAudio(QUESTIONS[0].audio, introVoiceBtn),
       );
 
       /* ---- game state ---- */
@@ -634,7 +627,7 @@
       const overlay = document.getElementById("overlay");
 
       function buildChoices(correctItem) {
-        const others = QUESTIONS.filter((q) => q.img !== correctItem.img);
+        const others = QUESTIONS.filter((q) => q.text !== correctItem.text);
         const distractors = shuffle(others).slice(0, 2);
         return shuffle([correctItem, ...distractors]);
       }
@@ -651,17 +644,14 @@
         choices.forEach((choice) => {
           const btn = document.createElement("button");
           btn.className = "choice-btn";
-          btn.dataset.answer = choice.answer;
-          const img = document.createElement("img");
-          img.src = choice.img;
-          img.alt = "";
-          btn.appendChild(img);
+          btn.dataset.answer = choice.text;
+          btn.textContent = choice.text;
           btn.addEventListener("click", () => checkChoice(btn, choice, q));
           choiceGrid.appendChild(btn);
         });
 
-        // Auto-play the phrase as soon as the question loads.
-        setTimeout(() => speak(q.answer, voiceBtn), 350);
+        // Auto-play the sound as soon as the question loads.
+        setTimeout(() => playAudio(q.audio, voiceBtn), 350);
       }
 
       function checkChoice(btnEl, choice, correctItem) {
@@ -669,7 +659,7 @@
         getCtx();
         tries++;
 
-        if (choice.img === correctItem.img) {
+        if (choice.text === correctItem.text) {
           locked = true;
           btnEl.classList.add("correct");
           document
@@ -717,7 +707,7 @@
 
       voiceBtn.addEventListener("click", () => {
         const q = gameQuestions[currentIndex];
-        if (q) speak(q.answer, voiceBtn);
+        if (q) playAudio(q.audio, voiceBtn);
       });
 
       document.getElementById("resetBtn").addEventListener("click", newGame);
@@ -725,7 +715,7 @@
         .getElementById("playAgainBtn")
         .addEventListener("click", newGame);
       document.getElementById("introOkBtn").addEventListener("click", () => {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        if (currentAudio) currentAudio.pause();
         document.getElementById("introOverlay").classList.remove("show");
         newGame();
       });

@@ -3,7 +3,7 @@ const WordUnit = (unit) => {
   const UNITS = {
     3: "cat hat", 5: "dad jam", 7: "bag fan", 11: "vet pen red", 13: "web leg yes",
     17: "sit six pin", 19: "pig kid zip", 23: "dog fox hot", 24: "box mom hop",
-    28: "cup sun run", 29: "bug bus cut", 32: "hand desk swim", 33: "pink frog drum",
+    28: "cup sun run", 29: "bug bus cut", 31: "hand desk swim pink frog drum",
   };
   /* picture file names to try first (from the phonics units) */
   const ALT = { hat: "h", jam: "j", dog: "d", fox: "x", sun: "s", desk: "desk32" };
@@ -48,22 +48,23 @@ const WordUnit = (unit) => {
     return (last = bag.shift());
   };
 
-  /* round 1: the unit words (picture OR word), topped up with older pictures to 4 buttons */
+  /* round 1: the unit words (picture OR word), 4 buttons, topped up with older pictures if the unit is small */
   const listenQ = () => {
     const target = either(nextTarget());
-    const others = items.filter((i) => i !== target.item).map(either);
-    const fill = shuffle(extras).slice(0, 3 - others.length).map(pic);
+    const others = shuffle(items.filter((i) => i !== target.item)).slice(0, 3).map(either);
+    const fill = shuffle(extras).slice(0, Math.max(0, 3 - others.length)).map(pic);
     return { type: "listen", target, opts: shuffle([target, ...others, ...fill]) };
   };
 
   /* round 3: 3 cards, mixing pictures and words */
   const memoryQ = () => {
     const t = nextTarget();
-    const cards = items.map(either);
+    const target = either(t);
+    const cards = [target, ...shuffle(items.filter((i) => i !== t)).slice(0, 2).map(either)];
     if (cards.length < 3) cards.push(pic(shuffle(extras)[0]));
     if (cards.every((c) => c.kind === "pic")) cards[0].kind = "letter";
     if (cards.every((c) => c.kind === "letter")) cards[0].kind = "pic";
-    return { type: "memory", target: cards.find((c) => c.item === t), cards: shuffle(cards) };
+    return { type: "memory", target, cards: shuffle(cards) };
   };
 
   /* round 2: spell the unit words + 1 older word */

@@ -145,7 +145,7 @@
       }
       .zone {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         grid-template-rows: repeat(2, 1fr);
         gap: clamp(5px, 1.5vw, 12px);
         min-height: 0;
@@ -265,12 +265,8 @@
         font-family:
           "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
         font-weight: bold;
-        font-size: clamp(12px, 4.2vw, 40px);
-        padding: 0 4px;
-        white-space: normal;
-        line-height: 1.1;
-        text-align: center;
-        -webkit-text-stroke: 0.5px var(--ocean-deep);
+        font-size: clamp(20px, 8vw, 52px);
+        -webkit-text-stroke: 1px var(--ocean-deep);
       }
       .chip.drag {
         z-index: 40;
@@ -414,14 +410,12 @@
     </div>
     <script>
       const PAIRS = [
-        { img: "../images/stand.png", word: "Stand up." },
-        { img: "../images/sit.png", word: "Sit down." },
-        { img: "../images/book.png", word: "Book, please." },
-        { img: "../images/pencilp.png", word: "Pencil, please." },
-        { img: "../images/here.png", word: "Here you are." },
-        { img: "../images/quiet.png", word: "Be quiet." },
-        { img: "../images/start.png", word: "Let's start." },
-        { img: "../images/goodbye.png", word: "It's goodbye time." },
+        { img: "../images/sunny.png", word: "sunny" },
+        { img: "../images/cloudy.png", word: "cloudy" },
+        { img: "../images/rainy.png", word: "rainy" },
+        { img: "../images/hot31.png", word: "hot" },
+        { img: "../images/cold31.png", word: "cold" },
+        { img: "../images/cat.png", word: "cat" },
       ];
 
       /* audio */

@@ -467,7 +467,7 @@
       </div>
 
       <div class="stage">
-        <div class="progress" id="progress">Question 1 of 9</div>
+        <div class="progress" id="progress">Question 1 of 60</div>
 
         <div class="voice-wrap">
           <button
@@ -513,15 +513,68 @@
          Every round, this full list is duplicated (so each item shows
          twice) then shuffled. */
       const QUESTIONS = [
-        { audio: "../audio/g.m4a", text: "g" },
-        { audio: "../audio/b.m4a", text: "b" },
-        { audio: "../audio/p.m4a", text: "p" },
         { audio: "../audio/q.m4a", text: "q" },
-        { audio: "../audio/m.m4a", text: "m" },
+        { audio: "../audio/w.m4a", text: "w" },
+        { audio: "../audio/e.m4a", text: "e" },
+        { audio: "../audio/r.m4a", text: "r" },
+        { audio: "../audio/t.m4a", text: "t" },
+        { audio: "../audio/y.m4a", text: "y" },
+        { audio: "../audio/u.m4a", text: "u" },
+        { audio: "../audio/i.m4a", text: "i" },
+        { audio: "../audio/o.m4a", text: "o" },
+        { audio: "../audio/p.m4a", text: "p" },
+        { audio: "../audio/a.m4a", text: "a" },
+        { audio: "../audio/s.m4a", text: "s" },
+        { audio: "../audio/d.m4a", text: "d" },
+        { audio: "../audio/f.m4a", text: "f" },
+        { audio: "../audio/g.m4a", text: "g" },
+        { audio: "../audio/h.m4a", text: "h" },
+        { audio: "../audio/j.m4a", text: "j" },
+        { audio: "../audio/k.m4a", text: "k" },
+        { audio: "../audio/l.m4a", text: "l" },
+        { audio: "../audio/z.m4a", text: "z" },
+        { audio: "../audio/x.m4a", text: "x" },
+        { audio: "../audio/c.m4a", text: "c" },
+        { audio: "../audio/v.m4a", text: "v" },
+        { audio: "../audio/b.m4a", text: "b" },
         { audio: "../audio/n.m4a", text: "n" },
+        { audio: "../audio/m.m4a", text: "m" },
+        { audio: "../audio/cat.m4a", text: "cat" },
+        { audio: "../audio/hat.m4a", text: "hat" },
+        { audio: "../audio/dad.m4a", text: "dad" },
+        { audio: "../audio/jam.m4a", text: "jam" },
+        { audio: "../audio/bag.m4a", text: "bag" },
+        { audio: "../audio/fan.m4a", text: "fan" },
+        { audio: "../audio/leg.m4a", text: "leg" },
+        { audio: "../audio/web.m4a", text: "web" },
+        { audio: "../audio/yes.m4a", text: "yes" },
+        { audio: "../audio/vet.m4a", text: "vet" },
+        { audio: "../audio/pen.m4a", text: "pen" },
+        { audio: "../audio/red.m4a", text: "red" },
+        { audio: "../audio/sit.m4a", text: "sit" },
+        { audio: "../audio/six.m4a", text: "six" },
+        { audio: "../audio/pin.m4a", text: "pin" },
+        { audio: "../audio/pig.m4a", text: "pig" },
+        { audio: "../audio/kid.m4a", text: "kid" },
+        { audio: "../audio/zip.m4a", text: "zip" },
+        { audio: "../audio/dog.m4a", text: "dog" },
+        { audio: "../audio/fox.m4a", text: "fox" },
+        { audio: "../audio/box.m4a", text: "box" },
+        { audio: "../audio/hot.m4a", text: "hot" },
+        { audio: "../audio/mom.m4a", text: "mom" },
+        { audio: "../audio/hop.m4a", text: "hop" },
+        { audio: "../audio/cup.m4a", text: "cup" },
+        { audio: "../audio/sun.m4a", text: "sun" },
+        { audio: "../audio/run.m4a", text: "run" },
+        { audio: "../audio/bug.m4a", text: "bug" },
+        { audio: "../audio/bus.m4a", text: "bus" },
+        { audio: "../audio/cut.m4a", text: "cut" },
         { audio: "../audio/hand.m4a", text: "hand" },
         { audio: "../audio/desk.m4a", text: "desk" },
         { audio: "../audio/swim.m4a", text: "swim" },
+        { audio: "../audio/pink.m4a", text: "pink" },
+        { audio: "../audio/frog.m4a", text: "frog" },
+        { audio: "../audio/drum.m4a", text: "drum" },
       ];
       /* ---- sound effects (Web Audio API) ---- */
       let audioCtx = null;
@@ -695,7 +748,7 @@
 
       function newGame() {
         // Every item appears twice per round, order fully shuffled.
-        gameQuestions = shuffle([...QUESTIONS, ...QUESTIONS]);
+        gameQuestions = shuffle([...QUESTIONS]);
         currentIndex = 0;
         tries = 0;
         overlay.classList.remove("show");
